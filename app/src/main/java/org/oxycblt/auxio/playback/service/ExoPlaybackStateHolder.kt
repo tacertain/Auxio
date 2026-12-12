@@ -256,7 +256,12 @@ class ExoPlaybackStateHolder(
                 .also { check(it != -1) { "Start song not in queue" } }
         if (command.shuffled) {
             player.setShuffleOrder(
-                newShuffleOrder(command.parent, command.queue, command.queue.size, startIndex ?: -1)
+                newShuffleOrder(
+                    command.parent,
+                    command.queue,
+                    command.queue.size,
+                    startIndex ?: -1,
+                ),
             )
         }
         val target = startIndex ?: player.currentTimeline.getFirstWindowIndex(command.shuffled)
@@ -277,7 +282,7 @@ class ExoPlaybackStateHolder(
                     resolveQueue().heap,
                     player.mediaItemCount,
                     player.currentMediaItemIndex,
-                )
+                ),
             )
         }
         playbackManager.ack(this, StateAck.QueueReordered)

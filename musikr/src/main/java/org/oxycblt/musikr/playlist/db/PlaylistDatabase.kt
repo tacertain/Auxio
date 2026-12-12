@@ -136,20 +136,20 @@ internal abstract class PlaylistDatabase : RoomDatabase() {
                             "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                             "`playlistUid` TEXT NOT NULL, " +
                             "`entryType` INTEGER NOT NULL, " +
-                            "`entryUid` TEXT NOT NULL)"
+                            "`entryUid` TEXT NOT NULL)",
                     )
                     db.execSQL(
                         "CREATE INDEX IF NOT EXISTS `index_PlaylistEntry_playlistUid` " +
-                            "ON `PlaylistEntry` (`playlistUid`)"
+                            "ON `PlaylistEntry` (`playlistUid`)",
                     )
                     db.execSQL(
                         "CREATE INDEX IF NOT EXISTS `index_PlaylistEntry_entryUid` " +
-                            "ON `PlaylistEntry` (`entryUid`)"
+                            "ON `PlaylistEntry` (`entryUid`)",
                     )
                     db.execSQL(
                         "INSERT INTO `PlaylistEntry` (`playlistUid`, `entryType`, `entryUid`) " +
                             "SELECT `playlistUid`, ${PlaylistEntry.TYPE_SONG}, `songUid` " +
-                            "FROM `PlaylistSongCrossRef` ORDER BY `id`"
+                            "FROM `PlaylistSongCrossRef` ORDER BY `id`",
                     )
                     db.execSQL("DROP TABLE IF EXISTS `PlaylistSongCrossRef`")
                     db.execSQL("DROP TABLE IF EXISTS `PlaylistSong`")

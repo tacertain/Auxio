@@ -159,7 +159,7 @@ internal data class MusicGraph(
                             val songIndex = this@MusicGraph.songVertex.indexOf(entryVertex)
                             if (songIndex >= 0) {
                                 appendLine(
-                                    "  playlist_$playlistIndex -> song_$songIndex [color=orange];"
+                                    "  playlist_$playlistIndex -> song_$songIndex [color=orange];",
                                 )
                             }
                         }
@@ -167,7 +167,7 @@ internal data class MusicGraph(
                             val albumIndex = this@MusicGraph.albumVertex.indexOf(entryVertex)
                             if (albumIndex >= 0) {
                                 appendLine(
-                                    "  playlist_$playlistIndex -> album_$albumIndex [color=orange];"
+                                    "  playlist_$playlistIndex -> album_$albumIndex [color=orange];",
                                 )
                             }
                         }

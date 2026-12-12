@@ -133,8 +133,8 @@ class StoredPlaylistsTest {
                         playlistUid = handle.uid,
                         entryType = 99,
                         entryUid = Music.UID.auxio(Music.UID.Item.ARTIST),
-                    )
-                )
+                    ),
+                ),
             )
 
         assertEquals(

@@ -66,7 +66,7 @@ class PlaylistDatabaseMigrationTest {
                 )) {
                 db.execSQL(
                     "INSERT INTO PlaylistSongCrossRef (playlistUid, songUid) " +
-                        "VALUES ('$playlist', '$song')"
+                        "VALUES ('$playlist', '$song')",
                 )
             }
         }

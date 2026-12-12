@@ -410,7 +410,7 @@ private constructor(private val binding: ItemEditableSongBinding) :
          */
         fun from(parent: ViewGroup) =
             PlaylistAlbumViewHolder(
-                ItemEditableSongBinding.inflate(parent.context.inflater, parent, false)
+                ItemEditableSongBinding.inflate(parent.context.inflater, parent, false),
             )
 
         /** A comparator that can be used with DiffUtil. */
