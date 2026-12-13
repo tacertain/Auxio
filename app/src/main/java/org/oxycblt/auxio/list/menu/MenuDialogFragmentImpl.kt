@@ -28,6 +28,7 @@ import org.oxycblt.auxio.databinding.DialogMenuBinding
 import org.oxycblt.auxio.detail.DetailViewModel
 import org.oxycblt.auxio.list.ListViewModel
 import org.oxycblt.auxio.music.MusicViewModel
+import org.oxycblt.auxio.music.countText
 import org.oxycblt.auxio.music.resolve
 import org.oxycblt.auxio.music.resolveNames
 import org.oxycblt.auxio.playback.PlaybackViewModel
@@ -304,12 +305,7 @@ class PlaylistMenuDialogFragment : MenuDialogFragment<Menu.ForPlaylist>() {
         binding.menuCover.bind(menu.playlist)
         binding.menuType.text = getString(R.string.lbl_playlist)
         binding.menuName.text = menu.playlist.name.resolve(context)
-        binding.menuInfo.text =
-            if (menu.playlist.songs.isNotEmpty()) {
-                context.getPlural(R.plurals.fmt_song_count, menu.playlist.songs.size)
-            } else {
-                getString(R.string.def_song_count)
-            }
+        binding.menuInfo.text = menu.playlist.countText(context)
     }
 
     override fun onClick(item: MenuItem, menu: Menu.ForPlaylist) {

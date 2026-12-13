@@ -18,6 +18,9 @@
  
 package org.oxycblt.auxio.music
 
+import android.content.Context
+import org.oxycblt.auxio.R
+import org.oxycblt.auxio.util.getPlural
 import org.oxycblt.musikr.Library
 import org.oxycblt.musikr.Music
 import org.oxycblt.musikr.Playlist
@@ -60,6 +63,17 @@ val List<PlaylistEntry>.kind: PlaylistKind?
 /** The [PlaylistKind] of this playlist, or null if it is empty. */
 val Playlist.kind: PlaylistKind?
     get() = entries.kind
+
+/**
+ * The count shown for this playlist in lists and menus: the number of albums for an album playlist,
+ * otherwise the number of songs, or a placeholder when it is empty.
+ */
+fun Playlist.countText(context: Context): String =
+    when {
+        songs.isEmpty() -> context.getString(R.string.def_song_count)
+        kind == PlaylistKind.ALBUMS -> context.getPlural(R.plurals.fmt_album_count, entries.size)
+        else -> context.getPlural(R.plurals.fmt_song_count, songs.size)
+    }
 
 /** Whether [entries] can be added to this playlist without mixing songs and albums. */
 fun Playlist.accepts(entries: List<PlaylistEntry>): Boolean {

@@ -29,6 +29,7 @@ import androidx.media.utils.MediaConstants
 import org.oxycblt.auxio.BuildConfig
 import org.oxycblt.auxio.R
 import org.oxycblt.auxio.image.CoverProvider
+import org.oxycblt.auxio.music.countText
 import org.oxycblt.auxio.music.resolve
 import org.oxycblt.auxio.music.resolveNames
 import org.oxycblt.auxio.playback.formatDurationDs
@@ -223,12 +224,7 @@ fun Genre.toMediaItem(context: Context, vararg sugar: Sugar): MediaItem {
 
 fun Playlist.toMediaItem(context: Context, vararg sugar: Sugar): MediaItem {
     val mediaSessionUID = MediaSessionUID.SingleItem(uid)
-    val counts =
-        if (songs.isNotEmpty()) {
-            context.getPlural(R.plurals.fmt_song_count, songs.size)
-        } else {
-            context.getString(R.string.def_song_count)
-        }
+    val counts = countText(context)
     val extras = makeExtras(context, *sugar)
     val description =
         MediaDescriptionCompat.Builder()

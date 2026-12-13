@@ -33,6 +33,7 @@ import org.oxycblt.auxio.list.SelectableListListener
 import org.oxycblt.auxio.list.adapter.SelectionIndicatorAdapter
 import org.oxycblt.auxio.list.adapter.SimpleDiffCallback
 import org.oxycblt.auxio.music.areNamesTheSame
+import org.oxycblt.auxio.music.countText
 import org.oxycblt.auxio.music.resolve
 import org.oxycblt.auxio.music.resolveNames
 import org.oxycblt.auxio.util.context
@@ -289,12 +290,7 @@ class PlaylistViewHolder private constructor(private val binding: ItemParentBind
         listener.bind(playlist, this, menuButton = binding.parentMenu)
         binding.parentImage.bind(playlist)
         binding.parentName.text = playlist.name.resolve(binding.context)
-        binding.parentInfo.text =
-            if (playlist.songs.isNotEmpty()) {
-                binding.context.getPlural(R.plurals.fmt_song_count, playlist.songs.size)
-            } else {
-                binding.context.getString(R.string.def_song_count)
-            }
+        binding.parentInfo.text = playlist.countText(binding.context)
     }
 
     override fun updatePlayingIndicator(isActive: Boolean, isPlaying: Boolean) {
