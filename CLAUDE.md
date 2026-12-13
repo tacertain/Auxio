@@ -74,6 +74,6 @@ project thread if something new comes up.
 
 ## Current state
 
-Steps 1 to 5 are done, and work is paused (2026-11-06) while Andrew experiments. Step 6 (M3U) has an
-unagreed proposal. Read "Progress and open questions" at the end of the design doc before resuming,
-and ask Andrew before starting step 6.
+Steps 1 to 5 are done, and step 6's M3U album-marker import and export was added 2026-12-13
+(format in the design doc). Automatic playlist sync from a folder was discussed but not agreed or
+built. Read "Progress and open questions" at the end of the design doc before resuming.

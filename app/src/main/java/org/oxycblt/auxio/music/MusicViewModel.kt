@@ -170,12 +170,9 @@ constructor(
                 }
 
                 val library = musicRepository.library ?: return@launch
-                val songs =
-                    importedPlaylist.paths.mapNotNull {
-                        it.firstNotNullOfOrNull(library::findSongByPath)
-                    }
+                val entries = library.resolveImported(importedPlaylist)
 
-                if (songs.isEmpty()) {
+                if (entries.isEmpty()) {
                     L.e("No songs found")
                     playlistMessage.put(PlaylistMessage.ImportFailed)
                     return@launch
@@ -187,18 +184,18 @@ constructor(
                             PlaylistDecision.Rename(
                                 target,
                                 importedPlaylist.name,
-                                songs,
+                                entries,
                                 PlaylistDecision.Rename.Reason.IMPORT,
                             ),
                         )
                     } else {
-                        musicRepository.rewritePlaylist(target, songs)
+                        musicRepository.rewritePlaylistEntries(target, entries)
                         playlistMessage.put(PlaylistMessage.ImportSuccess)
                     }
                 } else {
                     playlistDecision.put(
                         PlaylistDecision.New(
-                            songs.map { PlaylistEntry.Song(it) },
+                            entries,
                             importedPlaylist.name,
                             PlaylistDecision.New.Reason.IMPORT,
                         ),
@@ -238,23 +235,24 @@ constructor(
      *
      * @param playlist The [Playlist] to rename,
      * @param name The new name of the [Playlist]. If null, the user will be prompted for a name.
-     * @param applySongs The songs to apply to the playlist after renaming. If empty, no songs will
-     *   be applied. This argument is internal and does not need to be specified in normal use.
+     * @param applyEntries The entries (all songs or all albums) to apply to the playlist after
+     *   renaming. If empty, no entries will be applied. This argument is internal and does not need
+     *   to be specified in normal use.
      * @param reason The reason why the playlist is being renamed. This argument is internal and
      *   does not need to be specified in normal use.
      */
     fun renamePlaylist(
         playlist: Playlist,
         name: String? = null,
-        applySongs: List<Song> = listOf(),
+        applyEntries: List<PlaylistEntry> = listOf(),
         reason: PlaylistDecision.Rename.Reason = PlaylistDecision.Rename.Reason.ACTION,
     ) {
         if (name != null) {
             L.d("Renaming $playlist to $name")
             viewModelScope.launch(Dispatchers.IO) {
                 musicRepository.renamePlaylist(playlist, name)
-                if (applySongs.isNotEmpty()) {
-                    musicRepository.rewritePlaylist(playlist, applySongs)
+                if (applyEntries.isNotEmpty()) {
+                    musicRepository.rewritePlaylistEntries(playlist, applyEntries)
                 }
                 val message =
                     when (reason) {
@@ -265,7 +263,7 @@ constructor(
             }
         } else {
             L.d("Launching rename dialog for $playlist")
-            playlistDecision.put(PlaylistDecision.Rename(playlist, null, applySongs, reason))
+            playlistDecision.put(PlaylistDecision.Rename(playlist, null, applyEntries, reason))
         }
     }
 
@@ -431,9 +429,13 @@ sealed interface PlaylistDecision {
     data class Rename(
         val playlist: Playlist,
         val template: String?,
-        val applySongs: List<Song>,
+        val applyEntries: List<PlaylistEntry>,
         val reason: Reason,
     ) : PlaylistDecision {
+        /** The [Music.UID]s of [applyEntries], for navigation arguments. */
+        val applyEntryUids: Array<Music.UID>
+            get() = applyEntries.map { it.uid }.toTypedArray()
+
         enum class Reason {
             ACTION,
             IMPORT,

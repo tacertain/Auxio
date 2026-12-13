@@ -200,11 +200,12 @@ class PlaylistPickerViewModel @Inject constructor(private val musicRepository: M
     ) {
         L.d("Opening playlist $playlistUid to rename")
         val playlist = musicRepository.library?.findPlaylist(playlistUid)
-        val applySongs = musicRepository.library?.let { applySongUids.mapNotNull(it::findSong) }
+        // The UIDs may name songs or albums, since an imported playlist can be an album playlist.
+        val applyEntries = musicRepository.library?.let { applySongUids.mapNotNull(it::findEntry) }
 
         currentPendingRenamePlaylist.value =
-            if (playlist != null && applySongs != null) {
-                PendingRenamePlaylist(playlist, applySongs, template, reason)
+            if (playlist != null && applyEntries != null) {
+                PendingRenamePlaylist(playlist, applyEntries, template, reason)
             } else {
                 L.w("Given playlist UID to rename was invalid")
                 null
@@ -331,7 +332,7 @@ data class PendingNewPlaylist(
 
 data class PendingRenamePlaylist(
     val playlist: Playlist,
-    val applySongs: List<Song>,
+    val applyEntries: List<PlaylistEntry>,
     val template: String?,
     val reason: PlaylistDecision.Rename.Reason,
 )

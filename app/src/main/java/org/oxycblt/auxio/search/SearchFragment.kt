@@ -343,7 +343,7 @@ class SearchFragment : ListFragment<Music, FragmentSearchBinding>() {
                     SearchFragmentDirections.renamePlaylist(
                         decision.playlist.uid,
                         decision.template,
-                        decision.applySongs.map { it.uid }.toTypedArray(),
+                        decision.applyEntryUids,
                         decision.reason,
                     )
                 }

@@ -323,26 +323,30 @@ Snapshot taken 2026-11-06 when work was paused. `album-playlists` is rebased ont
 Workflow changes since the design was written: there are no PRs; each step is committed straight to
 `album-playlists`, which is kept rebased onto `upstream/dev` (see CLAUDE.md).
 
-### Step 6 (not started): M3U, revised proposal
+### Step 6 (import and export done 2026-12-13): M3U album marker
 
-Andrew wants to make playlists on his computer for use on the phone. Album UIDs are hard to
-produce outside Auxio:
+Built path-based, so playlists made on a computer do not need Auxio's album UIDs:
 
-- With a `MUSICBRAINZ_ALBUMID` tag, the UID is `org.musicbrainz:a-<release id>`, which is easy to
-  reproduce.
-- Otherwise it is an SHA-256 of the lowercased album name and album-artist names as Auxio parsed
-  them (`PreAlbum.uid` in `tag/interpret/PreMusic.kt`), truncated to a UUID. That depends on Auxio's
-  separators, album-artist fallback and album clustering, so it is fragile to recompute.
+```
+#EXT-X-AUXIO-ALBUM:<optional album uid>
+../../MP3/Artist/Album/01 Track.mp3
+```
 
-The proposal, not yet agreed, is to make M3U path-based rather than UID-based:
-
-- Import: a `#EXT-X-AUXIO-ALBUM` line followed by the path of any one track of an album means
-  "this whole album as one entry". Resolve the path to a song, then take its album. A plain M3U
-  still imports as a song playlist.
-- Export: the same format. The album UID can be an optional hint after the marker, but import never
-  needs it.
-
-Andrew was undecided, so ask before building it.
+- The marker makes the next path stand for its whole album (`musikr/.../playlist/m3u/AlbumMarker.kt`,
+  parsed in `M3U.read` into `ImportedPlaylist.albumMarkers`, path index to UID hint).
+- The UID hint is optional. It accepts anything `Music.UID.fromString` reads, plus
+  `org.musicbrainz:a-<release id>` and a bare MusicBrainz release ID. (Auxio's own string form of a
+  MusicBrainz album UID is `org.musicbrainz:a10a-<id>`, or the compressed `u..<id>` that export
+  writes; the old note here saying `a-` was wrong.)
+- Resolution is in `app/.../music/ImportedEntries.kt`: the hint is tried first, then the album of the
+  song at the path. A file with any marker imports as an album playlist (decision 7), and unmarked
+  paths in it are skipped. A file without markers imports as songs, as before.
+- Export writes the marker before each album entry's first track, then all tracks as usual, so other
+  players still see a flat list and re-import collapses it back to album entries.
+- Re-import into an existing playlist keeps album entries (`PlaylistDecision.Rename.applyEntries`).
+  The navigation argument is still called `applySongUids` to avoid touching `inner.xml`.
+- Still to do from the original step 6 row: strings, a11y, changelog. Automatic sync from a folder
+  was discussed on 2026-12-12 and is not built.
 
 ### Ideas raised, deferred
 
@@ -357,6 +361,4 @@ Andrew was undecided, so ask before building it.
 - An album entry is dropped if the album's UID changes, for example after retagging the name or
   album artist without a MusicBrainz ID.
 - After any queue edit, shuffle goes back to per-song shuffle.
-- Import into an existing playlist rewrites it as songs, and M3U export writes album playlists as
-  flat track lists until step 6.
 

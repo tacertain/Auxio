@@ -60,7 +60,7 @@ class RenamePlaylistDialog : ViewBindingMaterialDialogFragment<DialogPlaylistNam
                 musicModel.renamePlaylist(
                     pendingRenamePlaylist.playlist,
                     chosenName.value,
-                    pendingRenamePlaylist.applySongs,
+                    pendingRenamePlaylist.applyEntries,
                     pendingRenamePlaylist.reason,
                 )
                 findNavController().navigateUp()

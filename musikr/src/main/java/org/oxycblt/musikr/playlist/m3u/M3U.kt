@@ -24,6 +24,7 @@ import java.io.BufferedWriter
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.io.OutputStream
+import org.oxycblt.musikr.Music
 import org.oxycblt.musikr.Playlist
 import org.oxycblt.musikr.fs.Components
 import org.oxycblt.musikr.fs.Path
@@ -77,15 +78,17 @@ abstract class M3U {
     }
 }
 
-private class M3UImpl(private val volumeManager: VolumeManager) : M3U() {
+internal class M3UImpl(private val volumeManager: VolumeManager) : M3U() {
     override fun read(stream: InputStream, workingDirectory: Path): ImportedPlaylist? {
         val volumes = volumeManager.getVolumes()
         val reader = BufferedReader(InputStreamReader(stream))
         val paths = mutableListOf<PossiblePaths>()
+        val albumMarkers = mutableMapOf<Int, Music.UID?>()
         var name: String? = null
 
         consumeFile@ while (true) {
             var path: String?
+            var albumMarker: AlbumMarker? = null
             collectMetadata@ while (true) {
                 // The M3U format consists of "entries" that begin with a bunch of metadata
                 // prefixed with "#", and then a relative/absolute path or url to the file.
@@ -100,6 +103,8 @@ private class M3UImpl(private val volumeManager: VolumeManager) : M3U() {
                     when (split[0]) {
                         // Playlist name
                         "#PLAYLIST" -> name = split.getOrNull(1)?.correctWhitespace()
+                        // Fork extension: the next path stands for its whole album.
+                        AlbumMarker.TAG -> albumMarker = AlbumMarker.parse(split.getOrNull(1))
                         // Add more metadata handling here if needed.
                         else -> {}
                     }
@@ -125,11 +130,14 @@ private class M3UImpl(private val volumeManager: VolumeManager) : M3U() {
                 expandInterpretation(it, workingDirectory, volumes)
             }
 
+            if (albumMarker != null) {
+                albumMarkers[paths.size] = albumMarker.uid
+            }
             paths.add(possibilities)
         }
 
         return if (paths.isNotEmpty()) {
-            ImportedPlaylist(name, paths)
+            ImportedPlaylist(name, paths, albumMarkers)
         } else {
             // Couldn't get anything useful out of this file.
             null
@@ -186,7 +194,9 @@ private class M3UImpl(private val volumeManager: VolumeManager) : M3U() {
         writer.writeLine("#EXTM3U")
         writer.writeLine("#EXTENC:UTF-8")
         writer.writeLine("#PLAYLIST:${playlist.name.raw}")
-        for (song in playlist.songs) {
+        val albumStarts = AlbumMarker.albumStarts(playlist)
+        for ((index, song) in playlist.songs.withIndex()) {
+            albumStarts[index]?.let { writer.writeLine(AlbumMarker.format(it)) }
             writer.writeLine("#EXTINF:${song.durationMs},${song.name.raw}")
             val albumName = song.album.name
             if (albumName is Name.Known) {

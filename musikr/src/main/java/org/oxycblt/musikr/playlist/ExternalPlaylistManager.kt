@@ -20,6 +20,7 @@ package org.oxycblt.musikr.playlist
 
 import android.content.Context
 import android.net.Uri
+import org.oxycblt.musikr.Music
 import org.oxycblt.musikr.Playlist
 import org.oxycblt.musikr.fs.Components
 import org.oxycblt.musikr.fs.Path
@@ -81,10 +82,16 @@ data class ExportConfig(val absolute: Boolean, val windowsPaths: Boolean)
  *
  * @property name The name of the playlist. May be null if not provided.
  * @property paths The paths of the files in the playlist.
+ * @property albumMarkers Indices into [paths] whose path stands for its whole album rather than one
+ *   song, each mapped to the album UID given as a hint, or null if none was given.
  * @see ExternalPlaylistManager
  * @see M3U
  */
-data class ImportedPlaylist(val name: String?, val paths: List<PossiblePaths>)
+data class ImportedPlaylist(
+    val name: String?,
+    val paths: List<PossiblePaths>,
+    val albumMarkers: Map<Int, Music.UID?> = emptyMap(),
+)
 
 typealias PossiblePaths = List<Path>
 
@@ -113,7 +120,7 @@ private class ExternalPlaylistManagerImpl(
                 newName = newName.replace(Regex("[_-]"), " ")
                 // Replace long stretches of whitespace with one space
                 newName = newName.replace(Regex("\\s+"), " ")
-                return ImportedPlaylist(newName, imported.paths)
+                return imported.copy(name = newName)
             }
         } catch (e: Exception) {
             null

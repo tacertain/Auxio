@@ -395,7 +395,7 @@ class PlaylistDetailFragment :
                     PlaylistDetailFragmentDirections.renamePlaylist(
                         decision.playlist.uid,
                         decision.template,
-                        decision.applySongs.map { it.uid }.toTypedArray(),
+                        decision.applyEntryUids,
                         decision.reason,
                     )
                 }
